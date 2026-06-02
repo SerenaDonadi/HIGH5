@@ -289,6 +289,16 @@ all_data2 <- all_data1 %>%
          Avstner, mindistsj,LUTNING_PROM,MEDTEMPAR, MEDT_JULI,VIX,VIX_klass)
 head(all_data2)
 
+# to see how many obs in dalarna in sites with at lest 10 years of sampling
+all_data2_dalarna <- all_data2 %>% 
+  filter(Län == "Dalarna") %>%
+  group_by(Hflodomr, Vattendrag, site) %>%
+  filter(n_distinct(ÅR) > 9) %>%   # keep all rows from groups with > 9 years
+  ungroup()
+unique(all_data2_dalarna$site)
+unique(all_data2_dalarna$Vattendrag)
+
+            
 
 # explore hierarchical spatial and temporal structure. (NON NEED TO RUN THE SCRIPT FOR ANALYSES)
 # how many years per site? first and last year of sampling?

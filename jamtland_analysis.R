@@ -344,6 +344,14 @@ site_years<-jamtland3 %>%
             last_year = max(ÅR)) %>% 
   arrange(desc(n_dinstic_years))
 
+
+mean(site_years$first_year)
+median(site_years$first_year)
+mean(site_years$last_year)
+median(site_years$last_year)
+mean(site_years$n_dinstic_years)
+median(site_years$n_dinstic_years)
+
 ##### group variables by site: ####
 # make a dataset with only the sites (one row per site), and bring along covaraites for later analyses
 
@@ -999,6 +1007,7 @@ table(all_sites$fallback_used)
 
 # create a variable showing whether the mean trout density per site is above/below the avg at catchment
 plot(all_sites$mean_density, all_sites$thr_val)
+abline(a = 0, b = 1, col = "red", lty = 8)
 all_sites$good_or_bad <- ifelse(all_sites$mean_density - all_sites$thr_val >= 0, "good", "bad")
 table(all_sites$good_or_bad)
 table(all_sites$method_final,all_sites$good_or_bad)
@@ -1013,6 +1022,15 @@ all_sites$Hflodomr<-as.factor(all_sites$Hflodomr)
 # others: Vandhind_score, mean_Hoh, mean_mindistsj, mean_Avstner, mean_Avstupp, mean_MEDTEMPAR, mean_MEDT_JULI
 # trout variables: VTYP_ED_score, mean_density (mean site density), thr_val (mean catchment density)
 # interactions to test: mean_Hoh*mean_width
+
+sd(all_sites$clx_final)
+filter(all_sites, clx_final ==0)
+filter(all_data2, Vattendrag == "Glötån")
+summary(all_sites$mean_avgdepth)
+summary(all_sites$mean_width)
+sd(all_sites$mean_avgdepth)
+sd(all_sites$mean_width)
+
 
 ##### exploratory plots (sites as replicates)####
 ggplot(all_sites, aes(x=Lokal, y=clx_final, col = Vdrag, fill=Vdrag)) +
