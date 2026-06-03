@@ -335,7 +335,7 @@ jamtland3 <- jamtland2 %>%
 head(jamtland3)
 
 
-# explore hierarchical spatial and temporal structure. (NON NEED TO RUN THE SCRIPT FOR ANALYSES)
+# explore hierarchical spatial and temporal structure. (No NEED TO RUN THE SCRIPT FOR ANALYSES)
 # how many years per site? first and last year of sampling?
 site_years<-jamtland3 %>% 
   group_by(Hflodomr,Vattendrag,site) %>% 

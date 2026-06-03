@@ -300,7 +300,7 @@ unique(all_data2_dalarna$Vattendrag)
 
             
 
-# explore hierarchical spatial and temporal structure. (NON NEED TO RUN THE SCRIPT FOR ANALYSES)
+# explore hierarchical spatial and temporal structure. (NO NEED TO RUN THE SCRIPT FOR ANALYSES)
 # how many years per site? first and last year of sampling?
 site_years_all_data2<-all_data2 %>% 
   group_by(Hflodomr,Vattendrag,site) %>% 
@@ -309,7 +309,7 @@ site_years_all_data2<-all_data2 %>%
             last_year = max(ÅR)) %>% 
   arrange(desc(n_dinstic_years))
 
-#### to divide the data in into ICES subdivisons based on HFLODOMR ####
+#### to divide the data into ICES subdivisons based on HFLODOMR ####
 
 #### using KM script to assign ICES subdivision based on HFLODOMR2
 
@@ -799,6 +799,7 @@ summer_data <- all_data2 %>%
 
 is.data.frame(summer_data)
 
+# substitute "-9" with NA
 
 ### 1) using avg density of trout per catchment as threshold value for the area
 df_summer_data1 <- as.data.frame(summer_data[,c("site","Hflodomr","Vattendrag","Öring0")])
@@ -961,6 +962,7 @@ all_sites_all_data$good_or_bad <- ifelse(all_sites_all_data$mean_density - all_s
 table(all_sites_all_data$good_or_bad)
 table(all_sites_all_data$method_final,all_sites_all_data$good_or_bad)
 
+
 ###### exploratory plots (sites as replicates)####
 ggplot(all_sites_all_data, aes(x=Lokal, y=clx_final, col = Vdrag, fill=Vdrag)) +
   geom_bar(stat="identity")+
@@ -985,8 +987,8 @@ ggplot(all_sites_all_data, aes(x = mean_VIX, y = clx_final)) +
 #####
 # using Dalarna data:
 # 1) calculate breakpoints on sites with at least 10 years of samplig
-# 2) on this same subset, calculate predicted breakpoints using jämtland model
-# 3) compare the two
+# 2) group the sites according to jämtland model and calculate the average breakpoints
+# 3) compare these with predictions from jämtland model
 
 unique(all_sites_all_data$Län)
 
@@ -1205,3 +1207,124 @@ dalarna %>%
             avg_clx = mean(clx_final, na.rm = TRUE))
 # 20 vs jamtland predictions of 37
 # 39 vs 13 sites
+
+# ---- validation of Jämtaland model in Halland ----
+
+# select samples in Halland: 
+halland <- all_sites_all_data %>% 
+  filter(Län == "Halland")
+
+summary(halland)
+# 1114 sites, 953 NAs for breakpoints -> 161 sites with breakpoints
+
+#---- using models including only variables in the THS ----
+
+table(halland$Substr1_fac)
+table(all_sites$Substr1_fac) # jämtland
+
+# OBS: wider range of substrate types
+
+# pruned: only substrate is considered:
+halland %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll")) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 24 vs jamtland predictions of 11
+# 60 vs 52 sites
+
+halland %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(!(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll"))) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 61 vs jamtland predictions of 26
+# 101 vs 32 sites
+
+hist(halland$mean_avgdepth)
+hist(all_sites$mean_avgdepth) # jämtland
+
+# Not pruned:
+halland %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll")) %>%
+  filter(mean_avgdepth>=0.205) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 22 vs jamtland predictions of 8
+# 24 vs 32 sites
+
+halland %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll")) %>%
+  filter(mean_avgdepth<0.205) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 25 vs jamtland predictions of 14
+# 36 vs 20 sites
+
+halland %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(!(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll"))) %>%
+  filter(mean_width>=6.19) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 14 vs jamtland predictions of 19
+# 37 vs 19 sites
+
+halland %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(!(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll"))) %>%
+  filter(mean_width<6.19) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 89 vs jamtland predictions of 37
+# 64 vs 13 sites
+
+#### using models including all possible factors but no info on site ####
+# (with or without catchment variables, they are not important)
+
+### predictions of pruned model are:
+halland %>% 
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_Avstupp>=4.45)%>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 58 vs jamtland predictions of 9
+# 94 vs 61 sites
+
+halland %>% 
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_Avstupp<4.45)%>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 33 vs jamtland predictions of 36
+# 67 vs 23 sites
+
+### predictions of not pruned model are:
+halland %>% 
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_Avstupp>=4.45)%>%
+  filter(VTYP_ED_score<0.5)%>% # values are 0 and 1. this is resident
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 20 vs jamtland predictions of 7
+# 12 vs 43 sites
+
+halland %>% 
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_Avstupp>=4.45)%>%
+  filter(VTYP_ED_score>=0.5)%>% # values are 0 and 1. this is migrating
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 63 vs jamtland predictions of 15
+# 82 vs 18 sites
+
+halland %>% 
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_Avstupp<4.45)%>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 33 vs jamtland predictions of 36
+# 67 vs 23 sites
+
