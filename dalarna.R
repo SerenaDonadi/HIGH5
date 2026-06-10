@@ -20,7 +20,7 @@ load("my_environment.RData")
 
 #library(tidyverse)
 library(ggplot2)
-#library(plyr)
+library(plyr)
 library(dplyr)
 #library(tidyr)
 library(gplots)
@@ -289,8 +289,24 @@ all_data2 <- all_data1 %>%
          Avstner, mindistsj,LUTNING_PROM,MEDTEMPAR, MEDT_JULI,VIX,VIX_klass)
 head(all_data2)
 
+# substitute "-9" and some "-0.9" with NA in the columns of interest:
+summary(all_data2)
+all_data2a <- all_data2 %>%
+  mutate(
+    Öring0 = ifelse(Öring0 == -9, NA, Öring0),
+    Bredd = ifelse(Bredd == -9, NA, Bredd),
+    Maxdjup = ifelse(Maxdjup == -0.9, NA, Maxdjup),
+    Medeldju = ifelse(Medeldju == -0.9, NA, Medeldju),
+    Vattente = ifelse(Vattente == -9, NA, Vattente),
+    Avstupp = ifelse(Avstupp == -0.9, NA, Avstupp),
+    Avstupp = ifelse(Avstupp == -9, NA, Avstupp),
+    Avstner = ifelse(Avstner == -9, NA, Avstner)
+  )
+summary(all_data2a)
+
+
 # to see how many obs in dalarna in sites with at lest 10 years of sampling
-all_data2_dalarna <- all_data2 %>% 
+all_data2_dalarna <- all_data2a %>% 
   filter(Län == "Dalarna") %>%
   group_by(Hflodomr, Vattendrag, site) %>%
   filter(n_distinct(ÅR) > 9) %>%   # keep all rows from groups with > 9 years
@@ -302,7 +318,7 @@ unique(all_data2_dalarna$Vattendrag)
 
 # explore hierarchical spatial and temporal structure. (NO NEED TO RUN THE SCRIPT FOR ANALYSES)
 # how many years per site? first and last year of sampling?
-site_years_all_data2<-all_data2 %>% 
+site_years_all_data2<-all_data2a %>% 
   group_by(Hflodomr,Vattendrag,site) %>% 
   summarise(n_dinstic_years = n_distinct(ÅR),
             first_year = min(ÅR),
@@ -314,9 +330,9 @@ site_years_all_data2<-all_data2 %>%
 #### using KM script to assign ICES subdivision based on HFLODOMR2
 
 library(plyr)
-all_data2$HFLODOMR2<-all_data2$Hflodomr;unique(all_data2$HFLODOMR2)
-all_data2$HFLODOMR2<-as.character(all_data2$HFLODOMR2);unique(all_data2$HFLODOMR2)
-all_data2$HFLODOMR2 <- revalue(all_data2$HFLODOMR2,
+all_data2a$HFLODOMR2<-all_data2a$Hflodomr;unique(all_data2a$HFLODOMR2)
+all_data2a$HFLODOMR2<-as.character(all_data2a$HFLODOMR2);unique(all_data2a$HFLODOMR2)
+all_data2a$HFLODOMR2 <- revalue(all_data2a$HFLODOMR2,
                                c("301000" = "301","89090" = "89.5","88089" = "88.5","92093"="92.5","93094"="93.5","87088"="87.5","94095"="94.5","86087"="86.5","81082"="81.5",
                                  "79080"="79.5","84085"="84.5","80081"= "80.5","96097"="96.5","78079"="78.5","101102"="101.5","76077"="76.5","75076"="75.5",
                                  "102103"="102.5","103104"="103.5","117118"="117.5","74075"="74.5","73074"="73.5","104105"="104.5","105106"="105.5",
@@ -331,43 +347,43 @@ all_data2$HFLODOMR2 <- revalue(all_data2$HFLODOMR2,
                                  "38039"="38.5" ,"37038"="37.5","35036"="35.5",
                                  "34035"="34.5","33034"="33.5","32033"="32.5","30031"="30.5","29030"="29.5","28029"="28.5","114115"="114.5",
                                  "26027"="26.5","22023"="22.5","21022"="21.5",
-                                 "19020"="19.5","18019"="18.5","17018"="17.5","16017"="16.5","13016"="13.5","2003"="2.5","23024"="23.5"));unique(all_data2$HFLODOMR2)
-all_data2$HFLODOMR2<-as.numeric(all_data2$HFLODOMR2);unique(all_data2$HFLODOMR2)
+                                 "19020"="19.5","18019"="18.5","17018"="17.5","16017"="16.5","13016"="13.5","2003"="2.5","23024"="23.5"));unique(all_data2a$HFLODOMR2)
+all_data2a$HFLODOMR2<-as.numeric(all_data2a$HFLODOMR2);unique(all_data2a$HFLODOMR2)
 
 
-all_data2$SD<-NA
+all_data2a$SD<-NA
 # SD 31
-all_data2$SD[all_data2$HFLODOMR2 <= 30]<-"SD31" # Bottenviken # Sept 2020: förut 28 -> 30
+all_data2a$SD[all_data2a$HFLODOMR2 <= 30]<-"SD31" # Bottenviken # Sept 2020: förut 28 -> 30
 # SD 30
-all_data2$SD[all_data2$HFLODOMR2 > 30 & all_data2$HFLODOMR2 <= 54.5]<-"SD30" # Bottenhavet # aug 2022: before 55
+all_data2a$SD[all_data2a$HFLODOMR2 > 30 & all_data2a$HFLODOMR2 <= 54.5]<-"SD30" # Bottenhavet # aug 2022: before 55
 # SD 29
-all_data2$SD[(all_data2$HFLODOMR2 > 54.5 & all_data2$HFLODOMR2 <= 59)]<-"SD29" # aug 2022: ändrat 55->54.5
+all_data2a$SD[(all_data2a$HFLODOMR2 > 54.5 & all_data2a$HFLODOMR2 <= 59)]<-"SD29" # aug 2022: ändrat 55->54.5
 #59. Norrtäljeån, 58. Bröströmmen
 # SD 28 (East of Gotland below)
-all_data2$SD[(all_data2$HFLODOMR2 == 117 | all_data2$HFLODOMR2 == 117.5)]<-"SD28"
+all_data2a$SD[(all_data2a$HFLODOMR2 == 117 | all_data2a$HFLODOMR2 == 117.5)]<-"SD28"
 # SD 27 (gränsar mot SD 29, SD 28 och SD 25)
-all_data2$SD[(all_data2$HFLODOMR2 > 59 & all_data2$HFLODOMR2 <= 78) # 78. Hagbyån
-             | (all_data2$HFLODOMR2 >117.5 &  all_data2$HFLODOMR2 <=119) ] <-"SD27" # Öland 119
+all_data2a$SD[(all_data2a$HFLODOMR2 > 59 & all_data2a$HFLODOMR2 <= 78) # 78. Hagbyån
+             | (all_data2a$HFLODOMR2 >117.5 &  all_data2a$HFLODOMR2 <=119) ] <-"SD27" # Öland 119
 # SD 28 (East Gotland) (aug 2022)
-all_data2$SD[all_data2$HFLODOMR2==118.5 &
-               all_data2$VDRAGNAM %in% c("Ajkesån","Hyluån","Hauån","Hultungsån","Gothemsån","Vikeån","Vägumeån","Bångån","Lergravsbäcken","Anerån","Vike kanal")]<-"SD28"
+all_data2a$SD[all_data2a$HFLODOMR2==118.5 &
+               all_data2a$VDRAGNAM %in% c("Ajkesån","Hyluån","Hauån","Hultungsån","Gothemsån","Vikeån","Vägumeån","Bångån","Lergravsbäcken","Anerån","Vike kanal")]<-"SD28"
 # 79. Bruatorpsån, till mellan 88-89 (närmare 89 än 88). 88. Helgeå, 89. Nybroån
 # SD 25
-all_data2$SD[all_data2$HFLODOMR2 > 78 & all_data2$HFLODOMR2 < 89]<-"SD25" # ungefär
+all_data2a$SD[all_data2a$HFLODOMR2 > 78 & all_data2a$HFLODOMR2 < 89]<-"SD25" # ungefär
 # 89. Nybroån till innan Sege å
 # SD 24
-all_data2$SD[all_data2$HFLODOMR2 >= 89 & all_data2$HFLODOMR2 < 90]<-"SD24" # ungefär
+all_data2a$SD[all_data2a$HFLODOMR2 >= 89 & all_data2a$HFLODOMR2 < 90]<-"SD24" # ungefär
 # 90. Sege å  94. Råån
 # SD 23
-all_data2$SD[all_data2$HFLODOMR2 >= 90 & all_data2$HFLODOMR2 < 94.5]<-"SD23" # Aug 2022: Korrigerat från 95
+all_data2a$SD[all_data2a$HFLODOMR2 >= 90 & all_data2a$HFLODOMR2 < 94.5]<-"SD23" # Aug 2022: Korrigerat från 95
 # 95. Vege å till 107. Kungsbackaån
 # SD 21
-all_data2$SD[all_data2$HFLODOMR2 >= 94.5 & all_data2$HFLODOMR2 <= 107]<-"SD21"
+all_data2a$SD[all_data2a$HFLODOMR2 >= 94.5 & all_data2a$HFLODOMR2 <= 107]<-"SD21"
 # 107. Kungsbackaån till 116.
 # SD 20
-all_data2$SD[all_data2$HFLODOMR2 > 107 & all_data2$HFLODOMR2 <= 113]<-"SD20"
+all_data2a$SD[all_data2a$HFLODOMR2 > 107 & all_data2a$HFLODOMR2 <= 113]<-"SD20"
 # Norge (aug 2022)
-all_data2$SD[(all_data2$HFLODOMR2 > 112 & all_data2$HFLODOMR2 <= 116) | all_data2$HFLODOMR2== 301]<-"Norway" # Aug 2022: Norge
+all_data2a$SD[(all_data2a$HFLODOMR2 > 112 & all_data2a$HFLODOMR2 <= 116) | all_data2a$HFLODOMR2== 301]<-"Norway" # Aug 2022: Norge
 
 # unload plyr:
 detach("package:plyr", unload=TRUE)
@@ -377,7 +393,7 @@ detach("package:ExcelFunctionsR", unload=TRUE)
 #### group variables by site: ####
 # make a dataset with only the sites (one row per site), and bring along covaraites for later analyses
 
-df.model.site_all_data <- all_data2 %>%
+df.model.site_all_data <- all_data2a %>%
   group_by(site,Vattendrag,Hflodomr,Län,SD) %>%
   summarise(n_years = n(), 
             mean_trout0 = mean(Öring0, na.rm = TRUE),
@@ -788,7 +804,7 @@ get_clx_all_methods_select_qc <- function(
 
 # select samples collected in july-oct, exclude missing values of trout density 
 # and -9, and keep only sites with at least 10 year of data
-summer_data <- all_data2 %>% 
+summer_data <- all_data2a %>% 
   #filter(Län == "Dalarna")%>%
   #filter(Year>1989) %>% 
   filter(MÅNAD>6 & MÅNAD<11) %>% # 
@@ -799,7 +815,7 @@ summer_data <- all_data2 %>%
 
 is.data.frame(summer_data)
 
-# substitute "-9" with NA
+
 
 ### 1) using avg density of trout per catchment as threshold value for the area
 df_summer_data1 <- as.data.frame(summer_data[,c("site","Hflodomr","Vattendrag","Öring0")])
@@ -1208,7 +1224,7 @@ dalarna %>%
 # 20 vs jamtland predictions of 37
 # 39 vs 13 sites
 
-# ---- validation of Jämtaland model in Halland ----
+# ---- testing of Jämtaland model in Halland ----
 
 # select samples in Halland: 
 halland <- all_sites_all_data %>% 
@@ -1238,7 +1254,7 @@ halland %>%
   filter(!(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll"))) %>%
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 61 vs jamtland predictions of 26
+# 63 vs jamtland predictions of 26
 # 101 vs 32 sites
 
 hist(halland$mean_avgdepth)
@@ -1251,8 +1267,8 @@ halland %>%
   filter(mean_avgdepth>=0.205) %>%
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 22 vs jamtland predictions of 8
-# 24 vs 32 sites
+# 21 vs jamtland predictions of 8
+# 48 vs 32 sites
 
 halland %>%
   filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
@@ -1260,8 +1276,8 @@ halland %>%
   filter(mean_avgdepth<0.205) %>%
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 25 vs jamtland predictions of 14
-# 36 vs 20 sites
+# 35 vs jamtland predictions of 14
+# 12 vs 20 sites
 
 halland %>%
   filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
@@ -1270,7 +1286,7 @@ halland %>%
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
 # 14 vs jamtland predictions of 19
-# 37 vs 19 sites
+# 41 vs 19 sites
 
 halland %>%
   filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
@@ -1278,8 +1294,8 @@ halland %>%
   filter(mean_width<6.19) %>%
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 89 vs jamtland predictions of 37
-# 64 vs 13 sites
+# 96 vs jamtland predictions of 37
+# 60 vs 13 sites
 
 #### using models including all possible factors but no info on site ####
 # (with or without catchment variables, they are not important)
@@ -1290,7 +1306,7 @@ halland %>%
   filter(mean_Avstupp>=4.45)%>%
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 58 vs jamtland predictions of 9
+# 59 vs jamtland predictions of 9
 # 94 vs 61 sites
 
 halland %>% 
@@ -1308,7 +1324,7 @@ halland %>%
   filter(VTYP_ED_score<0.5)%>% # values are 0 and 1. this is resident
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 20 vs jamtland predictions of 7
+# 19 vs jamtland predictions of 7
 # 12 vs 43 sites
 
 halland %>% 
@@ -1317,7 +1333,7 @@ halland %>%
   filter(VTYP_ED_score>=0.5)%>% # values are 0 and 1. this is migrating
   summarise(n_sites = n(),
             avg_clx = mean(clx_final, na.rm = TRUE))
-# 63 vs jamtland predictions of 15
+# 65 vs jamtland predictions of 15
 # 82 vs 18 sites
 
 halland %>% 
@@ -1328,3 +1344,278 @@ halland %>%
 # 33 vs jamtland predictions of 36
 # 67 vs 23 sites
 
+# ---- recursive regression trees Halland ----
+library(rpart)
+
+# including only variables in the THS (sub and water vel as factors)
+
+# implementing function control:
+# minsplit: The minimum number of observations in a node for which the routine
+# will even try to compute a split. The default is 20. 
+# minbucket: The minimum number of observations in a terminal node.
+# xval: The number of cross-validations to be done. Usually set to zero during
+# exploratory phases of the analysis.
+# cp: The threshold complexity parameter. 
+# if any split does not increase the overall R2 of the model by at least cp
+# then that split is decreed to be not worth pursuing.
+M1a<-rpart(clx_final~mean_width + mean_LUTNING_PROM + mean_avgdepth+ Substr1_fac + Vattenha_fac + mean_shade,
+           control = rpart.control(xval = 10, minbucket = 10, cp = 0.01), data = halland)
+print(M1a)
+par(mar=rep(0.2,4))
+plot(M1a, uniform = TRUE, branch = 1, compress = TRUE, margin = 0.1)
+plot(M1a, uniform = TRUE, branch = 0, compress = TRUE,margin = 0.1)
+text(M1a,use.n = TRUE,all = TRUE, fancy = TRUE, cex = 0.9)
+# The compress option tries to narrow the printout by vertically overlapping 
+# portions of the plot. The branch option controls the shape of the branches 
+# that connect a node to its children
+
+summary(M1a)
+par(mar=rep(4,4))
+rsq.rpart(M1a)
+plot(predict(M1a), jitter(resid(M1a)))
+abline(h = 0, lty = 2)
+
+prune.rpart(M1a, cp = 0.09)
+M1fit<-prune(M1a, cp = 0.07)
+plot(M1fit, uniform = TRUE, branch = 0, compress = TRUE,margin = 0.1)
+text(M1fit,use.n = TRUE,all = TRUE, fancy = TRUE, cex = 0.9)
+
+
+# including all possible factors and no prior info on site or catchment
+M4<-rpart(clx_final~mean_width + mean_LUTNING_PROM + mean_avgdepth+ mean_shade+
+            mean_Substr1_num + mean_Vattenha_num +Substr1_fac + Vattenha_fac +
+            Vandhind_score+ mean_Hoh+mean_mindistsj+ mean_Avstner+ mean_Avstupp+
+            mean_MEDTEMPAR+mean_MEDT_JULI+VTYP_ED_score+ Hflodomr,
+          #mean_density, thr_val +fallback_used+good_or_bad,
+          control = rpart.control(xval = 10, minbucket = 10, cp = 0.01), data = halland)
+print(M4)
+par(mar=rep(0.2,4))
+plot(M4, uniform = TRUE, branch = 1, compress = TRUE, margin = 0.1)
+plot(M4, uniform = TRUE, branch = 0, compress = TRUE,margin = 0.1)
+text(M4,use.n = TRUE,all = TRUE, fancy = TRUE, cex = 0.9)
+summary(M4)
+par(mar=rep(4,4))
+rsq.rpart(M4)
+plot(predict(M4), jitter(resid(M4)))
+abline(h = 0, lty = 2)
+
+M4fit<-prune(M4, cp = 0.04)
+par(mar=rep(0.2,4))
+plot(M4fit, branch = 0.3, compress = TRUE,margin = 0.1)
+text(M4fit,use.n = TRUE,all = TRUE, fancy = TRUE, cex = 0.9)
+
+# ---- testing of Halland model in Skåne
+unique(all_sites_all_data$Län)
+skåne <- all_sites_all_data %>% 
+  filter(Län == "Skåne")
+
+summary(skåne)
+# 1448 sites, 1331 NAs for breakpoints -> 117 sites with breakpoints
+1448-1331
+
+# model pruned after the first split (most parsimonious):
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+# 62 vs halland predictions of 33
+# 95 vs 145 sites
+
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width<2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+# model pruned after the second split:
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  filter(mean_width<3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+# not pruned (best) model:
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=5.829) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width<2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  filter(mean_width<3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+table(halland$Substr1_fac) # however, some levels do not show in the spli bc have been eaten by the other splits
+table(skåne$Substr1_fac)
+
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_width<5.829) %>%
+  filter(Substr1_fac  %in% c("Block","Block1","Block2","Block3","Häll")) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_width<5.829) %>%
+  filter(!(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll"))) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+# not pruned (best) model with all envir factors:
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width<2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  filter(mean_width<3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_Substr1_num<3.732) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_Substr1_num>=3.732) %>%
+  filter(mean_width<7.709) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+skåne %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+#  filter(mean_width>=3.007) %>%
+  filter(mean_Substr1_num>=3.732) %>%
+  filter(mean_width>=7.709) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+
+
+# ---- testing of Halland model in Västra Götaland
+unique(all_sites_all_data$Län)
+vg <- all_sites_all_data %>% 
+  filter(Län == "Västra Götaland")
+
+summary(vg)
+# 2496 sites, 2203 NAs for breakpoints -> 293 sites with breakpoints
+2496-2203
+
+# model pruned after the first split (most parsimonious):
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width<2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+# model pruned after the second split:
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  filter(mean_width<3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+# not pruned (best) model (WITH ONLY FACTOERS from Ths):
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=5.829) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width<2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  filter(mean_width<3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+table(halland$Substr1_fac) # however, some levels do not show in the spli bc have been eaten by the other splits
+table(vg$Substr1_fac)
+
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_width<5.829) %>%
+  filter(Substr1_fac  %in% c("Block","Block1","Block2","Block3","Häll")) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_width<5.829) %>%
+  filter(!(Substr1_fac %in% c("Block","Block1","Block2","Block3","Häll"))) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+# not pruned (best) model with all envir factors:
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width<2.138) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=2.138) %>%
+  filter(mean_width<3.007) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_Substr1_num<3.732) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_Substr1_num>=3.732) %>%
+  filter(mean_width<7.709) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
+vg %>%
+  filter(!is.na(clx_final)) %>% # to get the correct N used in the calculation of the mean
+  filter(mean_width>=3.007) %>%
+  filter(mean_Substr1_num>=3.732) %>%
+  filter(mean_width>=7.709) %>%
+  summarise(n_sites = n(),
+            avg_clx = mean(clx_final, na.rm = TRUE))
