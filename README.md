@@ -121,7 +121,32 @@ The idea is to predict what the ideal trout density was if there were no impacts
 
 Conbsider this!: -> for sites with no breakpoints, the 90th quantile is used instead. Question: for good sites (relatively high trout density) with no breakpoints, we use the 90th quantile. But for bad sites (null/low trout density) with no breakpoints, shall we keep the 90th quantile or discard the sites from the further analysis? (the one where I use covariates to predict breakpoints). My take will be to retain all, but keep track of the reason why no breakpoints were found. That is, potentially use a covariate indicating if the site is good or bad (e.g. mean density at the site is < mean density at subdivision), or potentially exclude them at a later stage.
 
+# Norwigian data
 
+Questions/ Notes
+1) Have the samples been collected in the same months? In our analyses we consider only samples collected in summer months (july-oct)
+2) also, we exclude samples where the fishing area was below 50m2. The atna dataset is fine (minimum fished area is 48), however the vikedal dataset
+would be reduced from 538 to 320 replicates (when setting a threshold of 48m2). I could also use the full and filtered dataset and compare
+3) one of the criteria for the estimation of breakpoints was to remove q90 for poor sites eg, site mean < mean of ICES subdivision, or mean of catchment.
+However I believe that we don't have this information, hence I remove such criterium
+4) after calculating breakpoints, can I merge the atna and vikedal datasets, i.e. are the habitats quite comparable?
+5) in Atna dataset, sheet "forR": what is Q and SQ (mean, max and min) and their units? I guess T is temperature, is it water temperature at the time of sampling?
+6) as I said in a previous email, the abiotic factors that have shown to be relevant in our analyses are: 
+- Type of substrate (this is a variables that we have treated as both categorical and numeric, with the following levels:
+1=Fin 2=sand 3=Grus 4=sten 5=block 6=Häll. Notes that some levels were not covered in some regions, e.g. Häll, grus, fin. Feel free to check with me 
+before putting effort in harmonizing your data according to our classification, a coarser classification of sand-tsen, block may be sufficient)
+- Stream width
+- Stream depth
 
+secondary but potentially useful:
+- Distance from lake (upstream, but also ok if you have downstream)
+- Type of population: resident or migrant
+
+if available, but don't put much effort on these:
+- Stream slope
+-	Water velocity
+-	Shade
+
+7) in vikedal dataset, I exclude 5 sites with less than 8 years of sampling (only one site has 8 years, the rest has >=10)
 
 
